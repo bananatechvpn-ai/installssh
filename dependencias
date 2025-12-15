@@ -6,7 +6,6 @@
 # ============================================
 
 set -e
-
 echo "=== Evolution API BOT Installer ==="
 
 # -------------------------------
@@ -20,11 +19,13 @@ fi
 # -------------------------------
 # Update do sistema
 # -------------------------------
+echo "Atualizando sistema..."
 apt update -y && apt upgrade -y
 
 # -------------------------------
 # Dependências básicas
 # -------------------------------
+echo "Instalando dependências básicas..."
 apt install -y \
   curl \
   wget \
@@ -38,6 +39,7 @@ apt install -y \
 # -------------------------------
 # OpenSSH
 # -------------------------------
+echo "Instalando OpenSSH..."
 apt install -y openssh-server
 systemctl enable ssh
 systemctl start ssh
@@ -63,6 +65,7 @@ fi
 # -------------------------------
 # PostgreSQL
 # -------------------------------
+echo "Instalando PostgreSQL..."
 apt install -y postgresql postgresql-contrib
 systemctl enable postgresql
 systemctl start postgresql
@@ -70,6 +73,7 @@ systemctl start postgresql
 # -------------------------------
 # Criar banco Evolution
 # -------------------------------
+echo "Configurando banco de dados Evolution..."
 sudo -u postgres psql <<EOF
 CREATE DATABASE evolution;
 CREATE USER evolution WITH ENCRYPTED PASSWORD 'evolution123';
@@ -77,25 +81,16 @@ GRANT ALL PRIVILEGES ON DATABASE evolution TO evolution;
 EOF
 
 # -------------------------------
-# Clone Evolution API
+# Clone e Build Evolution API
 # -------------------------------
 cd /opt
-
 if [ ! -d "evolution-api" ]; then
   git clone https://github.com/EvolutionAPI/evolution-api.git
 fi
 
 cd evolution-api
-
-# -------------------------------
-# Instalar dependências
-# -------------------------------
 npm install
 
-# -------------------------------
-# Arquivo .env
-# -------------------------------
-if [ ! -f ".env" ]; then
 cat <<EOT > .env
 SERVER_PORT=8080
 SERVER_URL=http://localhost:8080
@@ -109,11 +104,7 @@ AUTHENTICATION_API_KEY=changeme
 
 LOG_LEVEL=info
 EOT
-fi
 
-# -------------------------------
-# Build
-# -------------------------------
 npm run build
 
 # -------------------------------
